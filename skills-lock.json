@@ -1,0 +1,117 @@
+{
+  "skills": {
+    "ensure-agents": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "98f81c22e651c698735e6da923279816b0b42ec5be6df6a6c9fc590596a2810b",
+      "skillPath": ".agents/skills/ensure-agents/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-autoreleases": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "f6e19aaf14f5602eb06bbbe1e36ea4bb579ec8217ef3ec3e309b9de7a88f9980",
+      "skillPath": ".agents/skills/ensure-autoreleases/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-commitlint": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "7b51c21cfa887c0f69eb8839764338b6b2f46d0e5b81ae31d47be01435c9aa8d",
+      "skillPath": ".agents/skills/ensure-commitlint/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-contributing": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "b879e68fd79a8e40467cbd37879c5264afedf8cddd9c4ed1e73057ba5fb8391c",
+      "skillPath": ".agents/skills/ensure-contributing/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-github-templates": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "6a2ae720de8ec40882f577ca7a628ca2725b46c6e1025536a0d9e8f78c176af9",
+      "skillPath": ".agents/skills/ensure-github-templates/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-golangci-lint": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "a31cb32068d0224726eff8e7f45f68812328f5a895b5d5b8ce344e0dde1d321a",
+      "skillPath": ".agents/skills/ensure-golangci-lint/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-golangci-lint-golden-config": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "c9af181759ead8615fa69b50df43fd80a50ef4555ae3a035e514f67700477419",
+      "skillPath": ".agents/skills/ensure-golangci-lint-golden-config/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-hammock-readiness": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "79f6471c768607c2cccdfc785bfb3888bc40b497e688707eda0efdaca2595713",
+      "skillPath": ".agents/skills/ensure-hammock-readiness/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-license": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "bfd6b0bb6cb17883a00b77ac1d1a545ff408e95d45f60f5cf608ec6086074fd0",
+      "skillPath": ".agents/skills/ensure-license/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-readme": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "925457ec4f36e3fb2ba12da90a14bbc7f6c935339a311cb6b7c04e28059ab1c2",
+      "skillPath": ".agents/skills/ensure-readme/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-release-notes": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "4d6ba2534c0915c87ee22e4462a455553f8c3fa47671fb888e1d09c7d2354b19",
+      "skillPath": ".agents/skills/ensure-release-notes/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-renovate": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "0a64b82685dffad246de2a958ecd183b994aec95c84a5dcf0086f506bbf3f1bc",
+      "skillPath": ".agents/skills/ensure-renovate/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-renovate-autofix": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "22b972b85b91d08510dd99cd514c4177e7203133ef0bda2e28b1ad1739f3e253",
+      "skillPath": ".agents/skills/ensure-renovate-autofix/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-tests": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "0228490755515a5c51a308046e18c20b0ca8ccd5558c174fef7dd2128eab9ee5",
+      "skillPath": ".agents/skills/ensure-tests/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "ensure-zizmor": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "aeb34448ff423132170dd5634efda86a0eb9287c1e414880e5e71ebc8c272089",
+      "skillPath": ".agents/skills/ensure-zizmor/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    },
+    "skill-creator": {
+      "commit": "2f55b0428a6252126540d564fbd8fc387a0f9164",
+      "computedHash": "578e0ec4d3248f323abf7a1d0e883cf1fb928ce0a812848e8a38a26d9984dadd",
+      "skillPath": ".agents/skills/skill-creator/SKILL.md",
+      "source": "moio/hammock",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

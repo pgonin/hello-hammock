@@ -1,0 +1,140 @@
+name: Release
+
+on:
+  schedule:
+    # Off-the-hour monthly UTC cron: 04:17 on the 1st
+    - cron: "17 4 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check-and-tag:
+    name: Check and tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+      checks: read
+      pull-requests: read
+    env:
+      # renovate: datasource=github-releases depName=orhun/git-cliff
+      CLIFF_VERSION: v2.14.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Install git-cliff
+        run: |
+          set -euo pipefail
+          ver="${CLIFF_VERSION#v}"
+          name="git-cliff-${ver}-x86_64-unknown-linux-gnu.tar.gz"
+          base="https://github.com/orhun/git-cliff/releases/download/${CLIFF_VERSION}"
+          curl -sLo "$name" "$base/$name"
+          curl -sLo "$name.sha512" "$base/$name.sha512"
+          sha512sum --check --strict "$name.sha512"
+          tar xzf "$name"
+          sudo mv "git-cliff-${ver}/git-cliff" /usr/local/bin/
+          git-cliff --version
+      - name: Require green required checks on the candidate SHA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDIDATE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          required=$(gh api "repos/${GITHUB_REPOSITORY}/branches/main/protection" --jq '.required_status_checks.contexts // [] | join("\n")')
+          if [ -z "$required" ]; then
+            echo "No required status checks on main; refusing to tag automatically"
+            exit 1
+          fi
+          failed=0
+          while IFS= read -r check; do
+            [ -n "$check" ] || continue
+            status=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${CANDIDATE}/check-runs" \
+              --jq --arg c "$check" '.check_runs[] | select(.name == $c) | .conclusion' | head -1)
+            # The run must be the latest attempt for that check on this exact SHA
+            latest=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${CANDIDATE}/check-runs" \
+              --jq --arg c "$check" '[.check_runs[] | select(.name == $c)] | max_by(.run_attempt) | .conclusion')
+            if [ "$latest" != "success" ]; then
+              echo "Required check '$check' on $CANDIDATE is '$latest', not success"
+              failed=1
+            fi
+          done <<< "$required"
+          exit "$failed"
+      - name: Compute the next version and its notes
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          git-cliff --unreleased --strip all > RELEASE_NOTES.md
+          cat RELEASE_NOTES.md
+          if [ ! -s RELEASE_NOTES.md ]; then
+            echo "No eligible changes since the last release; nothing to tag"
+            echo "EMPTY=true" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "VERSION=$(git-cliff --bumped-version)" >> "$GITHUB_ENV"
+          echo "EMPTY=false" >> "$GITHUB_ENV"
+      - name: Create and push the tag at the tested SHA
+        if: env.EMPTY == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ env.VERSION }}
+          CANDIDATE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${VERSION}" >/dev/null 2>&1; then
+            echo "Tag ${VERSION} already exists; not moving it"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag --cleanup=verbatim -F RELEASE_NOTES.md -- "$VERSION" "$CANDIDATE"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
+            push origin "refs/tags/$VERSION"
+      - name: Dispatch the publisher for the new tag
+        if: env.EMPTY == 'false'
+        env:
+          VERSION: ${{ env.VERSION }}
+        run: gh workflow run release.yml --ref main -f tag="$VERSION"
+
+  publish:
+    name: Publish release
+    if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Validate the tag input
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          case "$TAG" in
+            v?[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "Invalid tag: $TAG"; exit 1 ;;
+          esac
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish the GitHub release from the tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ env.TAG }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; verifying only"
+            gh release view "$TAG" --json tagName,name,publishedAt
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-from-tag
+          fi
